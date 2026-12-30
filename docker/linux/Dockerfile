@@ -13,7 +13,7 @@ ARG KAKASI_VERSION=2.3.6
 RUN <<EOF
 set -e
 apt-get update
-apt-get install --yes --no-install-recommends build-essential wget xz-utils
+apt-get install --yes --no-install-recommends build-essential gcc-12 wget xz-utils
 rm -rf /var/lib/apt/lists/*
 EOF
 
@@ -27,10 +27,14 @@ md5sum --check "kakasi-${KAKASI_VERSION}.tar.xz.md5"
 tar -xf "kakasi-${KAKASI_VERSION}.tar.xz" --strip-components=1
 EOF
 
+# Kakasi reads a byte it never sets when handling half-width characters, which can
+# turn them into the wrong output. Zeroing local variables avoids that, and needs
+# GCC 12 or newer.
 RUN <<EOF
 set -e
 ./configure \
-    CFLAGS="-fPIC -fsigned-char" \
+    CC=gcc-12 \
+    CFLAGS="-fPIC -fsigned-char -ftrivial-auto-var-init=zero" \
     --enable-shared \
     --enable-utf8 \
     --prefix=/tmp/kakasi-linux
