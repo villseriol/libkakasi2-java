@@ -6,6 +6,16 @@ library. It provides:
 - Instance-based access to the kakasi C library
 - Portability between Windows and Unix systems
 
+## Prerequisites
+
+Install [Docker](https://docs.docker.com/engine/install/ubuntu/) for compiling the kakasi library.
+
+Install arm64 emulation using the following command:
+
+```sh
+docker run --privileged --rm tonistiigi/binfmt --install arm64
+```
+
 ## Installation
 
 See the [artifact repository](https://central.sonatype.com/artifact/io.github.villseriol/kakasi2)

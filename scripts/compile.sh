@@ -9,4 +9,4 @@ GIT_DIR="$(dirname "$SCRIPT_DIR")"
 gcc -fPIC -shared "${GIT_DIR}/src/main/resources/kakasi_wrap.c" \
     -I"${JAVA_HOME}/include" \
     -I"${JAVA_HOME}/include/linux" \
-    -o "${GIT_DIR}/src/main/resources/native/linux/libkakasi_jni.so"
+    -o "${GIT_DIR}/src/main/resources/native/linux_amd64/libkakasi_jni.so"

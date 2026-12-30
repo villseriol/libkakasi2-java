@@ -82,7 +82,12 @@ public class Kakasi implements Closeable {
             throw new KakasiRuntimeException("Kakasi instance has already been closed.");
         }
 
-        String[] argv = config.getArguments();
+        // The first argument is skipped by kakasi, which expects the program
+        // name there
+        String[] arguments = config.getArguments();
+        String[] argv = new String[arguments.length + 1];
+        argv[0] = "kakasi";
+        System.arraycopy(arguments, 0, argv, 1, arguments.length);
 
         SWIGTYPE_p_void handle = this.state.getHandle();
 
