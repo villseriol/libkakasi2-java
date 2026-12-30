@@ -1,14 +1,12 @@
-name: Deploy Snapshot Artifacts
-on: [workflow_dispatch]
+name: Deploy Artifacts to Maven
+on: [workflow_dispatch, workflow_call]
 jobs:
   deploy-artifacts:
     runs-on: ubuntu-latest
-    environment: staging
+    environment: production
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-        with:
-          submodules: recursive
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
@@ -20,15 +18,6 @@ jobs:
           server-password: MAVEN_CENTRAL_PASSWORD
           gpg-private-key: ${{secrets.GPG_PRIVATE_KEY}}
           gpg-passphrase: MAVEN_GPG_PASSPHRASE
-      - name: Enforce Snapshot Versioning
-        id: set-version
-        run: |
-          BASE_VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)
-          BASE_VERSION=${BASE_VERSION%-SNAPSHOT}
-
-          VERSION="${BASE_VERSION}-SNAPSHOT"
-
-          mvn versions:set -DnewVersion=$VERSION -DgenerateBackupPoms=false
       - name: Deploy
         env:
           MAVEN_CENTRAL_USERNAME: ${{secrets.MAVEN_CENTRAL_USERNAME}}
