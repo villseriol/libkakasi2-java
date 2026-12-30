@@ -62,6 +62,10 @@ public final class NativeLoader {
             return "amd64";
         }
 
+        if (arch.equals("aarch64") || arch.equals("arm64")) {
+            return "arm64";
+        }
+
         throw new UnsupportedOperationException("Unsupported architecture: " + arch);
     }
 

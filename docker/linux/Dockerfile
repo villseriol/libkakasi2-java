@@ -1,9 +1,11 @@
-# Builds libkakasi.so for Linux and exports it on its own. From the repository
-# root:
+# Builds libkakasi.so and libkakasi_jni.so for Linux and exports only those. The
+# build context is the repository root, which provides kakasi_wrap.c. From there:
 #
-#   docker build --platform linux/amd64 docker/linux \
-#       --output src/main/resources/native/linux_amd64
-FROM ubuntu:22.04 AS build
+#   docker build --platform linux/amd64 --file docker/linux/Dockerfile \
+#       --output src/main/resources/native/linux_amd64 .
+#
+# For ARM, use linux/arm64 and linux_arm64 instead.
+FROM ubuntu:22.04 AS kakasi
 
 ARG KAKASI_VERSION=2.3.6
 
@@ -36,6 +38,32 @@ make
 make install
 EOF
 
-# Only the library, so that --output writes nothing else.
+FROM ubuntu:22.04 AS jni
+
+# Set by Docker to the architecture being built for, such as amd64 or arm64.
+ARG TARGETARCH
+
+RUN <<EOF
+set -e
+apt-get update
+apt-get install --yes --no-install-recommends gcc libc6-dev openjdk-11-jdk-headless
+rm -rf /var/lib/apt/lists/*
+EOF
+
+WORKDIR /build
+
+COPY src/main/resources/kakasi_wrap.c .
+
+RUN <<EOF
+set -e
+JAVA_HOME="/usr/lib/jvm/java-11-openjdk-${TARGETARCH}"
+gcc -fPIC -shared kakasi_wrap.c \
+    -I"${JAVA_HOME}/include" \
+    -I"${JAVA_HOME}/include/linux" \
+    -o libkakasi_jni.so
+EOF
+
+# Only the libraries, so that --output writes nothing else.
 FROM scratch
-COPY --from=build /tmp/kakasi-linux/lib/libkakasi.so /libkakasi.so
+COPY --from=kakasi /tmp/kakasi-linux/lib/libkakasi.so /libkakasi.so
+COPY --from=jni /build/libkakasi_jni.so /libkakasi_jni.so
