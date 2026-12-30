@@ -1,5 +1,20 @@
 name: Continuous Integration
-on: [push, pull_request]
+# Later patterns override earlier ones, so the order of each list matters.
+on:
+  push:
+    paths:
+      - "**"
+      - "!docker/**"
+      - "!scripts/**"
+      - "!.github/workflows/**"
+      - ".github/workflows/continuous-integration.yml"
+  pull_request:
+    paths:
+      - "**"
+      - "!docker/**"
+      - "!scripts/**"
+      - "!.github/workflows/**"
+      - ".github/workflows/continuous-integration.yml"
 jobs:
   continuous-integration:
     name: ${{ matrix.os }} (${{ matrix.arch }})
