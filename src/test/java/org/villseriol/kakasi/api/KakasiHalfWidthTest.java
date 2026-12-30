@@ -4,7 +4,8 @@ package org.villseriol.kakasi.api;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 
 public class KakasiHalfWidthTest {
@@ -20,86 +21,44 @@ public class KakasiHalfWidthTest {
      * Half-width characters are converted without any full-width text before
      * them.
      */
-    @Test
-    public void testHalfWidthKatakana() {
-        // Vowels
-        assertEquals("a", kakasi.run("ｱ"));
-        assertEquals("i", kakasi.run("ｲ"));
-        assertEquals("u", kakasi.run("ｳ"));
-        assertEquals("e", kakasi.run("ｴ"));
-        assertEquals("o", kakasi.run("ｵ"));
+    @ParameterizedTest(name = "''{0}'' should become ''{1}''")
+    @CsvSource({
+            // Vowels
+            "ｱ, a", "ｲ, i", "ｳ, u", "ｴ, e", "ｵ, o",
 
-        // K-group
-        assertEquals("ka", kakasi.run("ｶ"));
-        assertEquals("ki", kakasi.run("ｷ"));
-        assertEquals("ku", kakasi.run("ｸ"));
-        assertEquals("ke", kakasi.run("ｹ"));
-        assertEquals("ko", kakasi.run("ｺ"));
+            // K-group
+            "ｶ, ka", "ｷ, ki", "ｸ, ku", "ｹ, ke", "ｺ, ko",
 
-        // S-group
-        assertEquals("sa", kakasi.run("ｻ"));
-        assertEquals("shi", kakasi.run("ｼ"));
-        assertEquals("su", kakasi.run("ｽ"));
-        assertEquals("se", kakasi.run("ｾ"));
-        assertEquals("so", kakasi.run("ｿ"));
+            // S-group
+            "ｻ, sa", "ｼ, shi", "ｽ, su", "ｾ, se", "ｿ, so",
 
-        // T-group
-        assertEquals("ta", kakasi.run("ﾀ"));
-        assertEquals("chi", kakasi.run("ﾁ"));
-        assertEquals("tsu", kakasi.run("ﾂ"));
-        assertEquals("te", kakasi.run("ﾃ"));
-        assertEquals("to", kakasi.run("ﾄ"));
+            // T-group
+            "ﾀ, ta", "ﾁ, chi", "ﾂ, tsu", "ﾃ, te", "ﾄ, to",
 
-        // N-group
-        assertEquals("na", kakasi.run("ﾅ"));
-        assertEquals("ni", kakasi.run("ﾆ"));
-        assertEquals("nu", kakasi.run("ﾇ"));
-        assertEquals("ne", kakasi.run("ﾈ"));
-        assertEquals("no", kakasi.run("ﾉ"));
+            // N-group
+            "ﾅ, na", "ﾆ, ni", "ﾇ, nu", "ﾈ, ne", "ﾉ, no",
 
-        // H-group
-        assertEquals("ha", kakasi.run("ﾊ"));
-        assertEquals("hi", kakasi.run("ﾋ"));
-        assertEquals("fu", kakasi.run("ﾌ"));
-        assertEquals("he", kakasi.run("ﾍ"));
-        assertEquals("ho", kakasi.run("ﾎ"));
+            // H-group
+            "ﾊ, ha", "ﾋ, hi", "ﾌ, fu", "ﾍ, he", "ﾎ, ho",
 
-        // M-group
-        assertEquals("ma", kakasi.run("ﾏ"));
-        assertEquals("mi", kakasi.run("ﾐ"));
-        assertEquals("mu", kakasi.run("ﾑ"));
-        assertEquals("me", kakasi.run("ﾒ"));
-        assertEquals("mo", kakasi.run("ﾓ"));
+            // M-group
+            "ﾏ, ma", "ﾐ, mi", "ﾑ, mu", "ﾒ, me", "ﾓ, mo",
 
-        // Y-group
-        assertEquals("ya", kakasi.run("ﾔ"));
-        assertEquals("yu", kakasi.run("ﾕ"));
-        assertEquals("yo", kakasi.run("ﾖ"));
+            // Y-group
+            "ﾔ, ya", "ﾕ, yu", "ﾖ, yo",
 
-        // R-group
-        assertEquals("ra", kakasi.run("ﾗ"));
-        assertEquals("ri", kakasi.run("ﾘ"));
-        assertEquals("ru", kakasi.run("ﾙ"));
-        assertEquals("re", kakasi.run("ﾚ"));
-        assertEquals("ro", kakasi.run("ﾛ"));
+            // R-group
+            "ﾗ, ra", "ﾘ, ri", "ﾙ, ru", "ﾚ, re", "ﾛ, ro",
 
-        // W-group
-        assertEquals("wa", kakasi.run("ﾜ"));
-        assertEquals("wo", kakasi.run("ｦ"));
-        assertEquals("n", kakasi.run("ﾝ"));
+            // W-group
+            "ﾜ, wa", "ｦ, wo", "ﾝ, n",
 
-        // Dakuten (voiced) characters
-        assertEquals("ga", kakasi.run("ｶﾞ"));
-        assertEquals("gi", kakasi.run("ｷﾞ"));
-        assertEquals("gu", kakasi.run("ｸﾞ"));
-        assertEquals("ge", kakasi.run("ｹﾞ"));
-        assertEquals("go", kakasi.run("ｺﾞ"));
+            // Dakuten (voiced) characters
+            "ｶﾞ, ga", "ｷﾞ, gi", "ｸﾞ, gu", "ｹﾞ, ge", "ｺﾞ, go",
 
-        // Handakuten (p-sounds)
-        assertEquals("pa", kakasi.run("ﾊﾟ"));
-        assertEquals("pi", kakasi.run("ﾋﾟ"));
-        assertEquals("pu", kakasi.run("ﾌﾟ"));
-        assertEquals("pe", kakasi.run("ﾍﾟ"));
-        assertEquals("po", kakasi.run("ﾎﾟ"));
+            // Handakuten (p-sounds)
+            "ﾊﾟ, pa", "ﾋﾟ, pi", "ﾌﾟ, pu", "ﾍﾟ, pe", "ﾎﾟ, po" })
+    public void testHalfWidthKatakana(String input, String expected) {
+        assertEquals(expected, kakasi.run(input));
     }
 }
