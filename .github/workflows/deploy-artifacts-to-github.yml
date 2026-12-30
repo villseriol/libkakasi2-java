@@ -9,9 +9,9 @@ jobs:
       tag: ${{ steps.resolve-tag.outputs.tag }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Set up Java
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "11"
@@ -33,21 +33,21 @@ jobs:
     needs: resolve-tag
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Set up Java
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "11"
           cache: maven
           gpg-private-key: ${{secrets.GPG_PRIVATE_KEY}}
-          gpg-passphrase: MAVEN_GPG_PASSPHRASE
+          gpg-passphrase-env-var: MAVEN_GPG_PASSPHRASE
       - name: Package
         env:
           MAVEN_GPG_PASSPHRASE: ${{secrets.GPG_PASSPHRASE}}
         run: mvn clean verify
       - name: Upload Artifacts
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: kakasi2-artifacts
           if-no-files-found: error
@@ -63,7 +63,7 @@ jobs:
       - package-artifacts
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Download Artifacts
         uses: actions/download-artifact@v8
         with:
@@ -78,7 +78,7 @@ jobs:
           git tag -a "$TAG" -m "Release $TAG"
           git push origin "refs/tags/$TAG"
       - name: Create GitHub Release and upload artifacts
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.resolve-tag.outputs.tag }}
           generate_release_notes: true
