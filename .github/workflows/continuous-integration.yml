@@ -12,25 +12,35 @@ jobs:
           - os: ubuntu-24.04
             arch: amd64
             runner: ubuntu-24.04
+            distribution: temurin
           - os: ubuntu-24.04
             arch: arm64
             runner: ubuntu-24.04-arm
+            distribution: temurin
           - os: ubuntu-26.04
             arch: amd64
             runner: ubuntu-26.04
+            distribution: temurin
           - os: ubuntu-26.04
             arch: arm64
             runner: ubuntu-26.04-arm
+            distribution: temurin
           - os: windows-2025
             arch: x86_64
             runner: windows-2025
+            distribution: temurin
+          # Temurin has no Java 11 for Windows on ARM.
+          - os: windows-11
+            arch: arm64
+            runner: windows-11-arm
+            distribution: microsoft
     steps:
       - name: Checkout
         uses: actions/checkout@v7
       - name: Set up Java
         uses: actions/setup-java@v6
         with:
-          distribution: temurin
+          distribution: ${{ matrix.distribution }}
           java-version: "11"
           cache: maven
       - name: Test
