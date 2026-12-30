@@ -2,7 +2,7 @@
 # root:
 #
 #   docker build --platform linux/amd64 docker/linux \
-#       --output src/main/resources/native/linux
+#       --output src/main/resources/native/linux_amd64
 FROM ubuntu:22.04 AS build
 
 ARG KAKASI_VERSION=2.3.6

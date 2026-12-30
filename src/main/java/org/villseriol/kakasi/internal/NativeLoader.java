@@ -21,8 +21,9 @@ public final class NativeLoader {
 
 
     /**
-     * A helper method to return a file from resources. The resource is copied to a temporary file
-     * using provided prefix and suffix. It is deleted on exit.
+     * A helper method to return a file from resources. The resource is copied
+     * to a temporary file using provided prefix and suffix. It is deleted on
+     * exit.
      *
      * @param path the resource path
      * @param prefix the prefix of the temporary file
@@ -47,25 +48,54 @@ public final class NativeLoader {
     }
 
 
-    public static File loadNewKakasiLibrary() {
+    /**
+     * A helper method to return the architecture name used in the native
+     * resource directories. The JVM reports 64-bit x86 as either amd64 or
+     * x86_64 depending on the platform.
+     *
+     * @return the architecture name
+     */
+    private static String getArchitecture() {
+        String arch = System.getProperty("os.arch").toLowerCase();
+
+        if (arch.equals("amd64") || arch.equals("x86_64")) {
+            return "amd64";
+        }
+
+        throw new UnsupportedOperationException("Unsupported architecture: " + arch);
+    }
+
+
+    /**
+     * A helper method to return a native library from resources. Libraries are
+     * stored in /native/{os}_{arch}/.
+     *
+     * @param name the library name without a file extension
+     * @return the file
+     */
+    private static File loadNativeLibrary(String name) {
         String os = System.getProperty("os.name").toLowerCase();
-        String libFileName;
-        String resourcePath;
-        String tempSuffix;
+        String directory;
+        String extension;
 
         if (os.contains("win")) {
-            libFileName = "libkakasi.dll";
-            resourcePath = "/native/windows/" + libFileName;
-            tempSuffix = ".dll";
+            directory = "windows";
+            extension = ".dll";
         } else if (os.contains("linux")) {
-            libFileName = "libkakasi.so";
-            resourcePath = "/native/linux/" + libFileName;
-            tempSuffix = ".so";
+            directory = "linux";
+            extension = ".so";
         } else {
             throw new UnsupportedOperationException("Unsupported OS: " + os);
         }
 
-        return loadFromResources(resourcePath, "libkakasi", tempSuffix);
+        String resourcePath = "/native/" + directory + "_" + getArchitecture() + "/" + name + extension;
+
+        return loadFromResources(resourcePath, name, extension);
+    }
+
+
+    public static File loadNewKakasiLibrary() {
+        return loadNativeLibrary("libkakasi");
     }
 
 
@@ -89,24 +119,7 @@ public final class NativeLoader {
             return; // load only once
         }
 
-        String os = System.getProperty("os.name").toLowerCase();
-        String libFileName;
-        String resourcePath;
-        String tempSuffix;
-
-        if (os.contains("win")) {
-            libFileName = "libkakasi_jni.dll";
-            resourcePath = "/native/windows/" + libFileName;
-            tempSuffix = ".dll";
-        } else if (os.contains("linux")) {
-            libFileName = "libkakasi_jni.so";
-            resourcePath = "/native/linux/" + libFileName;
-            tempSuffix = ".so";
-        } else {
-            throw new UnsupportedOperationException("Unsupported OS: " + os);
-        }
-
-        File library = loadFromResources(resourcePath, "libkakasi_jni", tempSuffix);
+        File library = loadNativeLibrary("libkakasi_jni");
 
         System.load(library.getAbsolutePath());
 
